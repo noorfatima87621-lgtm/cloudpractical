@@ -1,23 +1,37 @@
-
-name: HTML Website Workflow
+name: University Website CI
 
 on:
   push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
-  check:
+  build:
+    name: Build and Validate
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check HTML file
+      - name: Verify Website File
+        run: test -f index.html
+
+      - name: Validate HTML Structure
         run: |
-          ls -la
-          test -f index.html
+          grep -qi "<html" index.html
+          grep -qi "</html>" index.html
+          echo "Basic HTML structure is valid"
+
+  test:
+    name: Run Website Tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Test Required Content
+        run: |
+          grep -qi "University Portal" index.html
+          grep -qi "Department of Computer Science" index.html
+          echo "All content tests passed"
